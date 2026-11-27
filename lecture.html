@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개념실 | 선지의 근거 찾기</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:#101614;color:#f3f5ee}
+main{max-width:1100px;margin:auto;padding:24px 18px 32px}
+header small{color:#a7c5b4;font-weight:700}
+h1{font-size:clamp(25px,5vw,43px);margin:6px 0 18px;letter-spacing:-.04em}
+#player{overflow:hidden;border:1px solid #456457;border-radius:18px;background:#191f1c}
+.board{background:#17372c;min-height:clamp(285px,48vw,420px);padding:clamp(20px,5vw,56px);display:flex;flex-direction:column;justify-content:center;background-image:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px);background-size:25px 25px}
+#chapter{color:#d3ed9d;font-size:.9rem;font-weight:800}
+h2{margin:10px 0 14px;font-size:clamp(24px,4.8vw,47px);line-height:1.17;letter-spacing:-.04em;word-break:keep-all}
+#writing{font-size:clamp(16px,3vw,25px);line-height:1.65;white-space:pre-line;margin:0;overflow-wrap:anywhere}
+mark{color:#e6f9ac;background:#425c38;padding:0 .16em;border-radius:.18em}
+#caption{margin:0;padding:14px 20px;min-height:5.5em;line-height:1.65;color:#f2f4ef}
+.control{padding:12px 18px 18px;border-top:1px solid #344940}
+#seek{display:block;width:100%;accent-color:#cbe991}
+.bar,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar{margin-top:10px}
+nav{margin-top:14px}
+button{background:#26382f;color:#f3f5ee;border:1px solid #4b6558;border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #cbe991;outline-offset:3px}
+#play{background:#d5edac;color:#162518;border-color:#d5edac;font-weight:800}
+#time{margin-left:auto;color:#b8c8bf;font-variant-numeric:tabular-nums}
+body.theater main{max-width:none;padding:8px}
+body.theater header,body.theater nav{display:none}
+body.theater .board{min-height:58vh}
+</style>
+</head>
+<body>
+<main>
+<header><small>수능 국어 · 독서</small><h1>선지의 근거 찾기</h1></header>
+<section id="player" aria-label="강의 플레이어">
+<div class="board">
+<div id="chapter"></div>
+<h2 id="title"></h2>
+<p id="writing"></p>
+</div>
+<p id="caption"></p>
+<div class="control">
+<input id="seek" type="range" min="0" step="0.1" value="0" aria-label="재생 위치">
+<div class="bar">
+<button id="play" type="button">▶ 재생</button>
+<button id="back" type="button">−10초</button>
+<button id="mute" type="button" aria-pressed="false">음성 끄기</button>
+<button id="theater" type="button" aria-pressed="false">화면 넓히기</button>
+<span id="time"></span>
+</div>
+</div>
+</section>
+<nav id="chapters" aria-label="강의 목차"></nav>
+</main>
+<script>
+const scenes = [
+  [22,'개념','나온 단어는 맞는데, 왜 오답일까?',
+   '선지 = 주체 + 행동 + 조건 + 범위',
+   '독서에서 자주 틀리는 순간이 있어. 선지에서 아까 본 단어를 발견하고 곧바로 맞다고 판단할 때야. 오늘은 단어에 동그라미를 치는 대신, 누가 무엇을 했고 어떤 조건에서 성립하는지를 칠판에 나눠 볼 거야.'],
+  [24,'개념','판정은 세 갈래',
+   'O  지문이 뒷받침함\nX  지문과 충돌함\n?  지문만으로 결정할 수 없음',
+   '지문에 있는 정보로 맞다고 판단하면 동그라미. 지문의 내용과 충돌하면 엑스. 정보가 부족하면 물음표야. 물음표가 특히 중요해. 성적이 올랐다는 말이 지문에 없다고, 성적이 떨어졌다고 말할 수는 없지.'],
+  [25,'같이 풀기','도서관 안내를 읽어 보자',
+   '① 평소 평일에는 오후 6시에 닫는다.\n② 시험 기간에는 오후 9시에 닫는다.\n③ 학생회가 건의했고 운영위원회가 승인했다.\n④ 일요일에는 시험 기간에도 열지 않는다.',
+   '교재 9쪽 도서관 안내의 내용을 칠판에 간단히 옮겼어. 첫째와 둘째는 시간, 셋째는 서로 다른 두 주체의 역할, 넷째는 예외야. 이 구조를 잡아 두면 선지를 읽을 때 어느 문장으로 돌아갈지 빨리 정할 수 있어.'],
+  [25,'같이 풀기','①과 ②를 함께 쓰는 선지',
+   '선지: 시험 기간 폐관 시각이 평소보다 늦어진다.\n근거: 평소 오후 6시 → 시험 기간 오후 9시\n판정: O',
+   '지문에 늦어진다는 말이 그대로 없어도, 두 시각을 비교하면 성립해. 근거가 있다는 건 글자를 그대로 찾는 것만 뜻하지 않아. 지문에 주어진 사실을 연결해서 반드시 따라 나오는 결론도 근거가 있어.'],
+  [27,'같이 풀기','주체 바꾸기',
+   '선지: [운영위원회가 건의했다].\n지문: [학생회가 건의]했고 [운영위원회가 승인]했다.\n판정: X',
+   '운영위원회도 나오고 건의도 나와. 그래서 얼핏 맞는 말 같지. 그런데 건의한 주체와 승인한 주체를 나누는 순간 어긋난 부분이 보여. 선지와 지문에서 행동까지 한 묶음으로 확인해. 운영위원회는 승인, 학생회는 건의야.'],
+  [26,'같이 풀기','예외를 지우면 오답이 된다',
+   '선지: 시험 기간에는 [일요일에도] 문을 연다.\n지문: 일요일에는 [시험 기간에도 열지 않는다].\n판정: X',
+   '시험 기간에 늦게 닫는다는 말은 일요일에도 연다는 뜻이 아니야. 넷째 문장이 일요일을 예외로 따로 정했어. 특히 다만, 단, 제외, 에 한해 같은 표현은 문제를 푸는 순간 반드시 돌아가 확인할 가치가 있어.'],
+  [27,'같이 풀기','그럴듯한 결과라도 근거가 필요하다',
+   '선지: 연장 운영 덕분에 [학생들의 성적이 올랐다].\n지문에서 확인되는 것: 운영 시간 변경\n판정: ?',
+   '도서관을 늦게까지 쓰면 공부할 시간이 늘 수 있겠지. 하지만 그 이용 시간이 실제 성적 향상으로 이어졌다는 자료는 없어. 성적이 올랐는지, 그대로인지, 떨어졌는지 지문으로 정할 수 없어. 이 경우를 엑스와 구별해 둬.'],
+  [30,'실전 문제','이제 네가 먼저 풀어 봐',
+   '다음 다섯 선지의 O / X / ?를 써 보자.\n① 학생회가 운영 시간 변경을 건의했다.\n② 운영위원회가 변경을 건의했다.\n③ 시험 기간 일요일에도 문을 연다.\n④ 이용자 수가 시험 기간에 늘었다.\n⑤ 시험 기간 폐관 시각이 3시간 늦어진다.',
+   '지금부터 잠깐 멈추고 풀어 봐. 답을 고를 때 옆에 근거 문장 번호까지 적는 게 중요해. 네 번째처럼 근거 문장을 특정하기 어려운 선지는 판단할 정보가 정말 있는지 확인해.'],
+  [29,'실전 해설','① O · ② X · ③ X',
+   '① 3번 문장: [학생회 → 건의]\n② 3번 문장: [운영위원회 → 승인]\n③ 4번 문장: [일요일은 시험 기간에도 닫음]',
+   '일번과 이번은 둘 다 셋째 문장으로 돌아가지만 판정이 달라. 일번은 주체와 행동이 맞고 이번은 주체와 행동의 짝이 틀렸어. 삼번은 시험 기간이라는 말보다 일요일이 중요해. 넷째 문장이 그 조건을 직접 다뤄.'],
+  [29,'실전 해설','④ ? · ⑤ O',
+   '④ 이용자 수: 자료 없음 → 판단 유보\n⑤ 6시와 9시 차이: [3시간] → 성립',
+   '사번은 문을 오래 열면 사람도 늘 것 같아서 헷갈려. 하지만 운영 시간이 길어지는 것과 이용자가 실제로 늘어나는 것은 별개의 정보야. 오번은 첫째와 둘째 문장의 숫자를 직접 비교할 수 있어. 그래서 오번은 근거가 있는 추론이야.'],
+  [24,'마무리','시험장에서 쓸 순서',
+   '발문 읽기 → 주체·행동·조건 표시 → 근거 대조 → 판정\n오답 노트: [어느 부분을 바꿨는지] 한 줄로 쓰기',
+   '오늘 문제를 다시 풀 때는 번호만 외우지 마. 운영위원회 선지는 주체를 바꿨고, 일요일 선지는 예외를 지웠고, 성적 선지는 새로운 결과를 덧붙였어. 다음 지문에서는 틀린 선지를 만나면 어느 부분이 바뀌었는지 한 줄로 남겨 봐.']
+];
+const starts = [];
+let duration = 0;
+for (const scene of scenes) {
+  starts.push(duration);
+  duration += scene[0];
+}
+
+const $ = id => document.getElementById(id);
+const speech = window.speechSynthesis;
+let position = 0;
+let previousFrame = 0;
+let currentScene = -1;
+let playing = false;
+let muted = false;
+let frame = 0;
+
+function timestamp(seconds) {
+  seconds = Math.floor(seconds);
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function speak(index) {
+  if (!speech || !window.SpeechSynthesisUtterance) return;
+  speech.cancel();
+  if (!playing || muted || position >= duration) return;
+  const narration = new SpeechSynthesisUtterance(scenes[index][4]);
+  narration.lang = 'ko-KR';
+  narration.rate = 1.04;
+  const voice = speech.getVoices().find(item => item.lang.toLowerCase().startsWith('ko'));
+  if (voice) narration.voice = voice;
+  speech.speak(narration);
+}
+
+function draw() {
+  let index = starts.length - 1;
+  while (index > 0 && starts[index] > position) index--;
+  $('seek').value = position;
+  $('time').textContent = timestamp(position) + ' / ' + timestamp(duration);
+  if (index === currentScene) return;
+
+  currentScene = index;
+  const [, chapter, title, board, caption] = scenes[index];
+  $('chapter').textContent = chapter;
+  $('title').textContent = title;
+  $('caption').textContent = caption;
+  $('writing').replaceChildren();
+  board.split(/(\[[^\]]+\])/).forEach(piece => {
+    if (piece.startsWith('[')) {
+      const highlight = document.createElement('mark');
+      highlight.textContent = piece.slice(1, -1);
+      $('writing').append(highlight);
+    } else {
+      $('writing').append(document.createTextNode(piece));
+    }
+  });
+  speak(index);
+}
+
+function pause() {
+  playing = false;
+  cancelAnimationFrame(frame);
+  speech?.cancel();
+  $('play').textContent = position >= duration ? '↻ 다시 재생' : '▶ 재생';
+}
+
+function tick(now) {
+  if (!playing) return;
+  position = Math.min(duration, position + (now - previousFrame) / 1000);
+  previousFrame = now;
+  draw();
+  if (position >= duration) pause();
+  else frame = requestAnimationFrame(tick);
+}
+
+function seek(value) {
+  position = Math.max(0, Math.min(duration, value));
+  currentScene = -1;
+  draw();
+  if (position >= duration) pause();
+}
+
+$('seek').max = duration;
+$('seek').addEventListener('input', event => seek(Number(event.target.value)));
+$('back').onclick = () => seek(position - 10);
+$('play').onclick = () => {
+  if (playing) return pause();
+  if (position >= duration) seek(0);
+  playing = true;
+  $('play').textContent = 'Ⅱ 일시정지';
+  speak(currentScene);
+  previousFrame = performance.now();
+  frame = requestAnimationFrame(tick);
+};
+$('mute').onclick = () => {
+  muted = !muted;
+  $('mute').textContent = muted ? '음성 켜기' : '음성 끄기';
+  $('mute').setAttribute('aria-pressed', muted);
+  speak(currentScene);
+};
+$('theater').onclick = () => {
+  const wide = document.body.classList.toggle('theater');
+  $('theater').textContent = wide ? '기본 화면' : '화면 넓히기';
+  $('theater').setAttribute('aria-pressed', wide);
+};
+scenes.forEach(([, name], index) => {
+  if (index && scenes[index - 1][1] === name) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = timestamp(starts[index]) + '  ' + name;
+  button.onclick = () => seek(starts[index]);
+  $('chapters').append(button);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing) pause();
+});
+draw();
+</script>
+</body>
+</html>
