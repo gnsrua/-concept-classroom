@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>친구 공부방 · 개념실</title>
+<link rel="stylesheet" href="room.css">
+<script src="room.js" defer></script>
+</head>
+<body>
+<header><a href="./lecture.html">개념실</a><span>친구 공부방</span></header>
+<main>
+<h1>친구 공부방</h1>
+<p id="status" role="status"></p>
+<form id="serverForm" hidden><label for="server">공부방 서버 주소</label><input id="server" type="url" placeholder="https://" required><button>연결</button></form>
+<form id="register" hidden><label for="nickname">닉네임</label><input id="nickname" maxlength="20" required><button>시작</button></form>
+<section id="lobby" hidden>
+<div class="profile"><span id="me"></span><button id="copy">내 친구 코드 복사</button></div>
+<div class="columns">
+<section class="card"><h2>친구</h2><form id="request"><label for="friendCode">친구 코드</label><input id="friendCode" maxlength="10" required><button>친구 요청</button></form><div id="friends"></div></section>
+<section class="card"><h2>공부방</h2><form id="roomForm"><label for="roomName">방 이름</label><input id="roomName" maxlength="50" required><fieldset><legend>초대할 친구</legend><div id="invite"></div></fieldset><button>방 만들기</button></form><div id="rooms"></div></section>
+</div>
+</section>
+<section id="call" class="card" hidden>
+<h2 id="callName"></h2>
+<div class="controls">
+<button id="mic" aria-pressed="false">마이크 꺼짐</button>
+<button id="camera" aria-pressed="false">카메라 꺼짐</button>
+<button id="speaker" aria-pressed="false">스피커 꺼짐</button>
+<button id="leave" class="danger">나가기</button>
+</div>
+<div id="tiles"></div>
+</section>
+</main>
+</body>
+</html>
